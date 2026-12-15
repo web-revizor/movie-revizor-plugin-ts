@@ -1,57 +1,93 @@
 # Movie Revizor plugin SDK
 
-Типи, клієнт і приклади плагінів для [Movie Revizor](https://github.com/web-revizor). Повний API для авторів (формат репозиторію, дозволи, точки входу, функції хоста, обмеження): [docs/plugin-api.md](docs/plugin-api.md).
+**English** | [Українська](README.uk.md)
 
-Репозиторій прикладів для застосунку: `https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads/main/repository.json`
+Types, a client and example plugins for [Movie Revizor](https://github.com/web-revizor). A plugin is a JavaScript file that the app downloads from a plugin repository and runs in its own QuickJS engine. It looks up content on a third-party service and returns either video links (`playerData`) or a list of entries (`dataList`).
 
-## Структура
+The full API for plugin authors (repository format, permissions, entry points, host functions, limits) is in [docs/plugin-api.md](docs/plugin-api.md) (in Ukrainian).
+
+Example repository for the app: `https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads/main/repository.json`
+
+## Structure
 
 ```
 src/shared/
-├── types/          # типи даних і точок входу (index.ts), канали хоста (global.d.ts)
-├── client/         # fetchFlutter / fetchText / fetchJson — HTTP через хост
+├── types/          # data and entry point types (index.ts), host channels (global.d.ts)
+├── client/         # fetchFlutter / fetchText / fetchJson: HTTP through the host
 ├── libs/
-│   ├── host.ts             # діалоги, форми, itemData, toast, прапорець входу
-│   ├── search-data.ts      # searchDataGlobal: вибір назви й пошук за кількома назвами
-│   └── episode-from-path.ts# номери сезону / серії з назв файлів торрента
-├── utils/          # okResponse / errorResponse, expose (глобальні точки входу)
-└── plugins/        # приклади; кожен файл збирається в dist/<назва>.js
+│   ├── host.ts             # dialogs, forms, itemData, toast, login flag
+│   ├── search-data.ts      # searchDataGlobal: title choice and search across several titles
+│   └── episode-from-path.ts# season / episode numbers from torrent file names
+├── utils/          # okResponse / errorResponse, expose (global entry points)
+└── plugins/        # examples; each file is built into dist/<name>.js
 ```
 
-## Приклади
+## Examples
 
-Усі приклади використовують лише легальний контент.
+All examples use legal content only.
 
-| Плагін | Тип | Показує |
-|--------|-----|---------|
-| `demoPlayer` | `playerData` | без мережі: фільм і «серіал» з групами / сезонами / серіями й `number`, субтитри з `lang` / `format`, вибір назви, «Продовжити» (`resume`, `itemData`, `start`), `onItemSelected`, фонове `onDetailsOpened` + `showToast` лише за власними даними |
-| `publicDomain` | `playerData` | справжні запити: Wikidata за TMDB id → відео з Wikimedia Commons чи Internet Archive, лише з позначкою суспільного надбання |
-| `demoDataList` | `dataList` | пошук в Internet Archive (суспільне надбання): поля з `poster`, `link`, `torrentUrl`, рядок `resume`, форма «Нічого не знайдено» з `value`, `mapTorrentFiles` |
-| `demoLogin` | `playerData` | вхід без справжнього сайту: форма з `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
-| `selfTest` | `testPlugin` | викликає кожну функцію хоста й повертає відповіді |
+| Plugin | Type | Shows |
+|--------|------|-------|
+| `demoPlayer` | `playerData` | no network: a movie and a "show" with groups / seasons / episodes and `number`, subtitles with `lang` / `format`, title choice, "Continue" (`resume`, `itemData`, `start`), `onItemSelected`, background `onDetailsOpened` + `showToast` from its own data only |
+| `publicDomain` | `playerData` | real requests: Wikidata by TMDB id → video from Wikimedia Commons or Internet Archive, only when marked as public domain |
+| `demoDataList` | `dataList` | Internet Archive search (public domain): fields with `poster`, `link`, `torrentUrl`, a `resume` row, a "Nothing found" form with `value`, `mapTorrentFiles` |
+| `demoLogin` | `playerData` | login without a real site: a form with `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
+| `selfTest` | `testPlugin` | calls every host function and returns the answers |
 
-Контент прикладів:
+Example content:
 
-- Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `demo.unified-streaming.com`, `download.blender.org`; субтитри — `download.blender.org`.
-- Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначка належить джерелу; перед поширенням у своїй країні перевіряйте статус фільму самі.
+- Big Buck Bunny, Sintel, Tears of Steel: © Blender Foundation, [www.blender.org](https://www.blender.org), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Streams: `test-streams.mux.dev`, `demo.unified-streaming.com`, `download.blender.org`; subtitles: `download.blender.org`.
+- Movies in `publicDomain` and `demoDataList` are only records that Wikidata (P6216 = Q19652) or Internet Archive (`licenseurl` containing `publicdomain`) mark as public domain. The mark belongs to the source; check a movie's status in your own country before distributing it.
 
-## Збірка й перевірки
+## Setup
 
-Node.js 24, Yarn 1.
+Node.js 24, Yarn 1. The SDK is not published to npm: clone the repository and write plugins inside it.
 
 ```bash
+git clone https://github.com/web-revizor/movie-revizor-plugin-ts.git
+cd movie-revizor-plugin-ts
 yarn install --frozen-lockfile
+```
+
+## Build and checks
+
+```bash
 yarn typecheck
 yarn lint
 yarn test           # tests/*.test.ts (node:test)
-yarn build-es        # dist/*.js (esbuild, ES2020, без import/export)
+yarn build-es        # dist/*.js (esbuild, ES2020, no import/export)
 ```
 
-CI (`.github/workflows/vite.yml`) запускає те саме й перевіряє, що закомічений `dist/` збігається з кодом.
+CI (`.github/workflows/vite.yml`) runs the same steps and checks that the committed `dist/` matches the source.
 
-## Новий плагін
+## Minimal `playerData` plugin
 
-1. Файл `src/shared/plugins/<назва>.ts`; точки входу робіть глобальними через `expose({ searchData })` (або `getDataList`, `runTest`, `onItemSelected`, `onDetailsOpened`, `mapTorrentFiles`).
-2. `yarn build-es` → `dist/<назва>.js`.
-3. Запис у `repository.json` (свій репозиторій) з `type`, `supported_types` і `permissions` — лише те, що плагін справді використовує.
-4. Підвищуйте `version` з кожною зміною коду (застосунок кешує скрипт за `src` + `version`).
+```typescript
+import { PlayerData, SearchParams } from '../types/index.ts';
+import searchDataGlobal, { IFetchFunctionPromise } from '../libs/search-data.ts';
+import { fetchJson } from '../client/mainClient.ts';
+import { expose } from '../utils/utils.ts';
+
+async function fetchFunction(params: SearchParams): Promise<IFetchFunctionPromise> {
+  const found = await fetchJson<{ url?: string }>(
+    `https://api.example.com/search?q=${encodeURIComponent(params.query)}`
+  );
+  // null: nothing for this title, searchDataGlobal tries the next one.
+  return found.url ? new PlayerData({ file: found.url }) : null;
+}
+
+expose({ searchData: (params: SearchParams) => searchDataGlobal({ params, fetchFunction }) });
+```
+
+`searchDataGlobal` asks which title to start with and tries the titles in turn. If none works, it shows a "Nothing found" form where the title can be corrected. The title that worked is remembered for that movie or show and tried first next time. See [docs/plugin-api.md](docs/plugin-api.md) for the details.
+
+## New plugin
+
+1. Create `src/shared/plugins/<name>.ts`; make the entry points global with `expose({ searchData })` (or `getDataList`, `runTest`, `onItemSelected`, `onDetailsOpened`, `mapTorrentFiles`).
+2. Run `yarn build-es` to get `dist/<name>.js`.
+3. Add an entry to `repository.json` (your own repository) with `type`, `supported_types` and `permissions`, listing only what the plugin actually uses.
+4. Bump `version` with every code change (the app caches the script by `src` + `version`).
+
+## License
+
+The SDK code is released under the [MIT License](LICENSE). The example videos and subtitles keep their own licenses (see [Examples](#examples)).
