@@ -32,7 +32,7 @@ src/shared/
 
 Контент прикладів:
 
-- Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `demo.unified-streaming.com`, `download.blender.org`; субтитри — `download.blender.org`.
+- Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `archive.org`, `demo.unified-streaming.com`; субтитри — `download.blender.org`.
 - Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначка належить джерелу; перед поширенням у своїй країні перевіряйте статус фільму самі.
 
 ## Збірка й перевірки

@@ -6,7 +6,7 @@
       "title": "Demo Player",
       "description": "Відкриті фільми Blender Foundation (Big Buck Bunny, Sintel, Tears of Steel; CC BY 3.0, © Blender Foundation, www.blender.org). Показує вибір назви, «Продовжити», сезони й серії з номерами, субтитри з мовою й форматом і фонове повідомлення без запитів у мережу.",
       "shortDescription": "Відкриті фільми Blender, без мережевих запитів",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "src": "https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads/main/dist/demoPlayer.js",
       "type": "playerData",
       "supported_types": ["movie", "show"],

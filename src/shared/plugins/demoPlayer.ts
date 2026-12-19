@@ -48,7 +48,7 @@ const films: Film[] = [
     title: 'Sintel',
     year: '2010',
     tmdbId: 45745,
-    file: 'https://download.blender.org/demo/movies/Sintel.2010.1080p.mkv',
+    file: 'https://archive.org/download/Sintel/sintel-2048-stereo.mp4',
     subtitle: [
       { title: 'Українські', url: `${blenderSubs}/durian/subs/sintel_uk.srt`, lang: 'uk', format: 'srt' },
       { title: 'Français', url: `${blenderSubs}/durian/subs/sintel_fr.srt`, lang: 'fr', format: 'srt' },
