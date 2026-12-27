@@ -138,8 +138,9 @@ export interface RunParams {
   episodeNumber?: number | null;
   /** Series title on season / episode screens; `query` is then «<series> <season/episode>». */
   seriesTitle?: string | null;
-  /** TMDB id of the title (the series on season / episode screens). */
+  /** TMDB id of the title (the series on season / episode screens; see `DataListParams`). */
   tmdbId?: number | null;
+  /** Also `movie` on a person screen: check `isPerson` first. */
   mediaType?: 'movie' | 'tv';
   /** The run was not started by the user: dialogs answer `null` at once. */
   quiet?: boolean;
@@ -159,7 +160,11 @@ export interface SearchParams extends RunParams {
 }
 
 /** `getDataList(params)` of a `dataList` plugin. */
-export interface DataListParams extends RunParams {
+export interface DataListParams extends Omit<RunParams, 'isMovie' | 'tmdbId'> {
+  /** Always null here: a movie is neither `isSerial` nor `isPerson`. */
+  isMovie?: null;
+  /** TMDB id on the main screen of a movie / series; null on season, episode and person screens. */
+  tmdbId?: number | null;
   /** TMDB id of the series (null for movies). */
   serialID?: number | null;
 }
@@ -257,6 +262,7 @@ export interface DialogDataItem {
 
 export interface DialogData {
   title: string;
+  /** Accepted but not shown: the list has no cancel button, the user leaves it with Back. */
   cancelText?: string;
   items: DialogDataItem[];
   /** Adds the «Більше не питати» switch (title picker of `searchDataGlobal`). */
