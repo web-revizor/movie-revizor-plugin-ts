@@ -1,8 +1,74 @@
-# Movie Revizor plugin SDK
+<p align="center"><img src="docs/banner.png" width="320" alt="Movie Revizor"></p>
 
-Типи, клієнт і приклади плагінів для [Movie Revizor](https://github.com/web-revizor). Повний API для авторів (формат репозиторію, дозволи, точки входу, функції хоста, обмеження): [docs/plugin-api.md](docs/plugin-api.md).
+<h1 align="center">Movie Revizor Plugin SDK</h1>
 
-Репозиторій прикладів для застосунку: `https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads/main/repository.json`
+<p align="center">
+Типи, клієнт і приклади для плагінів на TypeScript
+</p>
+
+<p align="center">
+<a href="docs/plugin-api.md"><b>Довідник API</b></a> ·
+<a href="https://github.com/web-revizor/movie-revizor-releases">Застосунок</a> ·
+<a href="https://t.me/movie_revizor_chat">Чат</a>
+</p>
+
+<p align="center"><b>Українська</b> · <a href="README.en.md">English</a></p>
+
+[Movie Revizor](https://github.com/web-revizor/movie-revizor-releases) — каталог фільмів і серіалів із плеєром для Android TV, Android і Windows. Самих відео в ньому немає: джерела підключають плагінами. Плагін — це JavaScript-файл, який шукає відео на сторонньому сервісі й повертає застосунку посилання.
+
+## Новий плагін
+
+Потрібні Node.js 24 і Yarn 1. Зробіть власну копію цього репозиторію (Fork) і встановіть залежності: `yarn install --frozen-lockfile`.
+
+**1. Створіть файл** `src/shared/plugins/<назва>.ts`. Найпростіший плагін шукає відео за назвою фільму:
+
+```ts
+import { PlayerData, SearchParams } from '../types/index.ts';
+import searchDataGlobal, { IFetchFunctionPromise } from '../libs/search-data.ts';
+import { fetchJson } from '../client/mainClient.ts';
+import { expose } from '../utils/utils.ts';
+
+async function fetchFunction(params: SearchParams): Promise<IFetchFunctionPromise> {
+  const found = await fetchJson<{ url?: string }>(
+    `https://api.example.com/search?q=${encodeURIComponent(params.query)}`
+  );
+  // null: за цією назвою нічого немає, пошук спробує наступну.
+  return found.url ? new PlayerData({ file: found.url }) : null;
+}
+
+expose({ searchData: (params: SearchParams) => searchDataGlobal({ params, fetchFunction }) });
+```
+
+Інші точки входу (`getDataList`, `runTest`, `onItemSelected`, `onDetailsOpened`, `mapTorrentFiles`) так само робіть глобальними через `expose`.
+
+**2. Зберіть його:** `yarn build-es` створить `dist/<назва>.js`.
+
+**3. Додайте запис у `repository.json`** з `type`, `supported_types` і `permissions`. У дозволах вказуйте лише те, що плагін справді використовує. Для прикладу вище це `network`, `dialogs` та `itemData`.
+
+**4. Опублікуйте файли** й додайте адресу свого `repository.json` у налаштуваннях застосунку.
+
+З кожною зміною коду підвищуйте `version`: застосунок кешує скрипт за `src` і `version`.
+
+## Приклади
+
+Щоб спробувати їх, додайте в застосунку цей репозиторій:
+
+```
+https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads/main/repository.json
+```
+
+| Плагін | Тип | Що показує |
+|--------|-----|------------|
+| [`demoPlayer`](src/shared/plugins/demoPlayer.ts) | `playerData` | без мережі: фільм і «серіал» з групами / сезонами / серіями й `number`, субтитри з `lang` / `format`, вибір назви, «Продовжити» (`resume`, `itemData`, `start`), `onItemSelected`, фонове `onDetailsOpened` + `showToast` лише за власними даними |
+| [`publicDomain`](src/shared/plugins/publicDomain.ts) | `playerData` | справжні запити: Wikidata за TMDB id → відео з Wikimedia Commons чи Internet Archive, лише з позначкою суспільного надбання |
+| [`demoDataList`](src/shared/plugins/demoDataList.ts) | `dataList` | пошук в Internet Archive (суспільне надбання): поля з `poster`, `link`, `torrentUrl`, рядок `resume`, форма «Нічого не знайдено» з `value`, `mapTorrentFiles` |
+| [`demoLogin`](src/shared/plugins/demoLogin.ts) | `playerData` | вхід без справжнього сайту: форма з `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
+| [`selfTest`](src/shared/plugins/selfTest.ts) | `testPlugin` | викликає кожну функцію хоста й повертає відповіді |
+
+Усі приклади використовують лише легальний контент:
+
+- Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `archive.org`, `demo.unified-streaming.com`; субтитри — `download.blender.org`.
+- Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначка належить джерелу; перед поширенням у своїй країні перевіряйте статус фільму самі.
 
 ## Структура
 
@@ -18,29 +84,9 @@ src/shared/
 └── plugins/        # приклади; кожен файл збирається в dist/<назва>.js
 ```
 
-## Приклади
-
-Усі приклади використовують лише легальний контент.
-
-| Плагін | Тип | Показує |
-|--------|-----|---------|
-| `demoPlayer` | `playerData` | без мережі: фільм і «серіал» з групами / сезонами / серіями й `number`, субтитри з `lang` / `format`, вибір назви, «Продовжити» (`resume`, `itemData`, `start`), `onItemSelected`, фонове `onDetailsOpened` + `showToast` лише за власними даними |
-| `publicDomain` | `playerData` | справжні запити: Wikidata за TMDB id → відео з Wikimedia Commons чи Internet Archive, лише з позначкою суспільного надбання |
-| `demoDataList` | `dataList` | пошук в Internet Archive (суспільне надбання): поля з `poster`, `link`, `torrentUrl`, рядок `resume`, форма «Нічого не знайдено» з `value`, `mapTorrentFiles` |
-| `demoLogin` | `playerData` | вхід без справжнього сайту: форма з `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
-| `selfTest` | `testPlugin` | викликає кожну функцію хоста й повертає відповіді |
-
-Контент прикладів:
-
-- Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `archive.org`, `demo.unified-streaming.com`; субтитри — `download.blender.org`.
-- Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначка належить джерелу; перед поширенням у своїй країні перевіряйте статус фільму самі.
-
 ## Збірка й перевірки
 
-Node.js 24, Yarn 1.
-
 ```bash
-yarn install --frozen-lockfile
 yarn typecheck
 yarn lint
 yarn test           # tests/*.test.ts (node:test)
@@ -49,9 +95,6 @@ yarn build-es        # dist/*.js (esbuild, ES2020, без import/export)
 
 CI (`.github/workflows/vite.yml`) запускає те саме й перевіряє, що закомічений `dist/` збігається з кодом.
 
-## Новий плагін
+## Ліцензія
 
-1. Файл `src/shared/plugins/<назва>.ts`; точки входу робіть глобальними через `expose({ searchData })` (або `getDataList`, `runTest`, `onItemSelected`, `onDetailsOpened`, `mapTorrentFiles`).
-2. `yarn build-es` → `dist/<назва>.js`.
-3. Запис у `repository.json` (свій репозиторій) з `type`, `supported_types` і `permissions` — лише те, що плагін справді використовує.
-4. Підвищуйте `version` з кожною зміною коду (застосунок кешує скрипт за `src` + `version`).
+[MIT](LICENSE)

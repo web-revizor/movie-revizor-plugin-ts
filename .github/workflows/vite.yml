@@ -4,7 +4,10 @@ on:
   push:
     branches:
       - main
+    # Documentation alone starts no build.
+    paths-ignore: ['**.md', 'dev-docs/**', 'docs/**', 'changelog/**']
   pull_request:
+    paths-ignore: ['**.md', 'dev-docs/**', 'docs/**', 'changelog/**']
 
 jobs:
   build:
