@@ -61,14 +61,14 @@ https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads
 |--------|-----|------------|
 | [`demoPlayer`](src/shared/plugins/demoPlayer.ts) | `playerData` | без мережі: фільм і «серіал» з групами / сезонами / серіями й `number`, субтитри з `lang` / `format`, вибір назви, «Продовжити» (`resume`, `itemData`, `start`), `onItemSelected`, фонове `onDetailsOpened` + `showToast` лише за власними даними |
 | [`publicDomain`](src/shared/plugins/publicDomain.ts) | `playerData` | справжні запити: Wikidata за TMDB id → відео з Wikimedia Commons чи Internet Archive, лише з позначкою суспільного надбання |
-| [`demoDataList`](src/shared/plugins/demoDataList.ts) | `dataList` | пошук в Internet Archive (суспільне надбання): поля з `poster`, `link`, `torrentUrl`, рядок `resume`, форма «Нічого не знайдено» з `value`, `mapTorrentFiles` |
+| [`demoDataList`](src/shared/plugins/demoDataList.ts) | `dataList` | пошук в Internet Archive (суспільне надбання): поля, `link`, `torrentUrl`, рядок `resume`, форма «Нічого не знайдено» з `value`, `mapTorrentFiles` |
 | [`demoLogin`](src/shared/plugins/demoLogin.ts) | `playerData` | вхід без справжнього сайту: форма з `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
 | [`selfTest`](src/shared/plugins/selfTest.ts) | `testPlugin` | викликає кожну функцію хоста й повертає відповіді |
 
 Усі приклади використовують лише легальний контент:
 
 - Big Buck Bunny, Sintel, Tears of Steel — © Blender Foundation, [www.blender.org](https://www.blender.org), ліцензія [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Потоки: `test-streams.mux.dev`, `archive.org`, `demo.unified-streaming.com`; субтитри — `download.blender.org`.
-- Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначка належить джерелу; перед поширенням у своїй країні перевіряйте статус фільму самі.
+- Фільми `publicDomain` і `demoDataList` — лише записи, які Wikidata (P6216 = Q19652) або Internet Archive (`licenseurl` з `publicdomain`) позначають як суспільне надбання. Позначку ставить саме джерело, тож перед поширенням самі перевірте статус фільму у своїй країні.
 
 ## Структура
 
@@ -93,7 +93,7 @@ yarn test           # tests/*.test.ts (node:test)
 yarn build-es        # dist/*.js (esbuild, ES2020, без import/export)
 ```
 
-CI (`.github/workflows/vite.yml`) запускає те саме й перевіряє, що закомічений `dist/` збігається з кодом.
+CI (`.github/workflows/vite.yml`) запускає те саме й перевіряє, що `dist/` у репозиторії збігається з кодом.
 
 ## Ліцензія
 

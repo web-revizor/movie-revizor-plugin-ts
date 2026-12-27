@@ -61,7 +61,7 @@ https://raw.githubusercontent.com/web-revizor/movie-revizor-plugin-ts/refs/heads
 |--------|------|---------------|
 | [`demoPlayer`](src/shared/plugins/demoPlayer.ts) | `playerData` | no network: a movie and a "series" with groups / seasons / episodes and `number`, subtitles with `lang` / `format`, the title picker, Continue (`resume`, `itemData`, `start`), `onItemSelected`, background `onDetailsOpened` + `showToast` from its own data only |
 | [`publicDomain`](src/shared/plugins/publicDomain.ts) | `playerData` | real requests: Wikidata by TMDB id → a video from Wikimedia Commons or the Internet Archive, only when marked as public domain |
-| [`demoDataList`](src/shared/plugins/demoDataList.ts) | `dataList` | a search in the Internet Archive (public domain): fields with `poster`, `link`, `torrentUrl`, a `resume` row, the "Nothing found" form with `value`, `mapTorrentFiles` |
+| [`demoDataList`](src/shared/plugins/demoDataList.ts) | `dataList` | a search in the Internet Archive (public domain): fields, `link`, `torrentUrl`, a `resume` row, the "Nothing found" form with `value`, `mapTorrentFiles` |
 | [`demoLogin`](src/shared/plugins/demoLogin.ts) | `playerData` | a login without a real site: a form with `saveData`, `getSavedData`, `setPluginInit` / `isPluginInit` |
 | [`selfTest`](src/shared/plugins/selfTest.ts) | `testPlugin` | calls every host function and returns the answers |
 
